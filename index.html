@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Team 32205 Scouting</title>
+<style>
+:root{--bg:#05070b;--card:#0d121c;--hdr:#000;--ink:#e8eefc;--mut:#8d9bb8;--line:#223a6b;--acc:#1f6feb;--acc2:#5aa2ff;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hdr);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--hdr);border-bottom:2px solid var(--acc)}
+.in{max-width:720px;margin:0 auto;padding:10px 16px}
+header .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.brand{font-weight:800;color:#fff}.brand em{font-style:normal;color:var(--acc2)}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{padding:8px 12px;border-radius:999px;color:var(--mut);text-decoration:none;font-weight:600;white-space:nowrap}
+nav a.on{background:var(--acc);color:#fff}
+main{padding-bottom:56px}
+h1{font-size:1.5rem;margin:.6em 0 .3em}h2{font-size:1.1rem;margin:.2em 0 .6em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.f{margin:0 0 12px}.f>label{display:block;font-weight:600;font-size:.9rem;margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer}
+.chip input{width:auto;accent-color:var(--acc)}
+.chip:has(input:checked){border-color:var(--acc2);background:#10234a}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc2);outline-offset:1px}
+th{color:var(--acc2)}
+.cnt{display:flex;align-items:center;gap:14px}.cnt b{min-width:2ch;text-align:center;font-size:1.4rem}
+.cnt button{width:48px;height:48px;font-size:1.5rem;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn{display:inline-block;border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;background:var(--acc);color:#fff;cursor:pointer;text-align:center;text-decoration:none}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--acc)}
+.btn.sm{padding:6px 10px;font-size:.85rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+.it{justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
+.big{display:block;padding:20px;border-radius:16px;background:var(--card);border:2px solid var(--acc);color:var(--ink);text-decoration:none}
+.big b{display:block;font-size:1.2rem}.big span{color:var(--mut)}
+.mut{color:var(--mut)}.c{text-align:center}
+#qr{width:min(100%,340px);height:auto;image-rendering:pixelated;background:#fff;border-radius:8px}
+video{width:100%;max-height:300px;border-radius:12px;background:#000;margin:8px 0}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.pl{padding-left:1.3em}.pl li{margin:0 0 10px}
+.pill{background:var(--acc);color:#fff;border-radius:999px;padding:1px 8px;font-weight:700;font-size:.85rem}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--acc);color:#fff;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header><div class="in"><span class="brand">Team <em>32205</em> Scouting</span>
+<nav><a href="#home">User</a><a href="#pit">Pit</a><a href="#match">Match</a><a href="#admin">Admin</a></nav></div></header>
+<main class="in" id="app"></main>
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+/* ---- EDIT HERE: questions. [key, label, type, options]. Types: num text area sel multi chk cnt ---- */
+const OURS=32205,PIN='32205',TAG='S32205';
+const PIT=[
+['team','Team #','num'],['name','Team Name','text'],['scout','Scout Name','text'],
+['drive','Drivetrain Type','sel',['Mecanum','Tank','Swerve','H-Drive','Other']],
+['intake','Intake Mechanism','text'],['hive','Hive Scoring Mechanism','text'],
+['fg','Flower & Garden Capability','sel',['None','Partial','Full']],
+['cap','Max Pollen Capacity (1-4)','sel',[1,2,3,4]],
+['auto','Has Autonomous? (Y/N)','sel',['Y','N']],
+['autocap','Auto Capabilities (Leave / Hive / Park / AprilTag)','multi',['Leave','Hive','Park','AprilTag']],
+['strat','Preferred Match Strategy','text'],
+['park','Endgame Park Capability','sel',['None','Partial','Full']],
+['rel','Reliability Rating (1-5)','sel',[1,2,3,4,5]],
+['notes','Pit Notes','area']];
+const MATCH=[
+['match','Match #','num'],['team','Team #','num'],['scout','Scout Name','text'],
+['ally','Alliance','sel',['Red','Blue']],
+['aleave','Auto: Leave','chk'],['ahive','Auto: Hive scored','cnt'],['apark','Auto: Park','chk'],['atag','Auto: AprilTag used','chk'],
+['thive','Teleop: Hive scored','cnt'],['tfg','Teleop: Flower & Garden scored','cnt'],
+['end','Endgame Park','sel',['None','Partial','Full']],
+['def','Played defense','chk'],['dead','Broke down / no-show','chk'],['pen','Penalties','cnt'],
+['skill','Driver skill (1-5)','sel',[1,2,3,4,5]],['notes','Match Notes','area']];
+/* ---- end of questions ---- */
+const PI={},MI={};PIT.forEach((f,i)=>PI[f[0]]=i);MATCH.forEach((f,i)=>MI[f[0]]=i);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('s32205_'+k));return v==null?d:v}catch(e){return d}};
+let S={me:ld('me',''),out:ld('out',[]),db:ld('db',{p:{},m:{}}),adm:ld('adm',false),nm:0,code:''};
+const sv=()=>{try{['me','out','db','adm'].forEach(k=>localStorage.setItem('s32205_'+k,JSON.stringify(S[k])))}catch(e){}};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copied')}catch(_){toast('Copy failed')}a.remove()}}
+const go=h=>location.hash=='#'+h?render():(location.hash='#'+h);
+
+/* ---- forms ---- */
+function ctl(f,pre){
+ const[k,l,t,o]=f,id=pre+k;let h;
+ if(t=='sel')h=`<select id="${id}"><option value="">—</option>${o.map(x=>`<option>${x}</option>`).join('')}</select>`;
+ else if(t=='area')h=`<textarea id="${id}" maxlength="200" rows="3"></textarea>`;
+ else if(t=='chk')h=`<label class="chip"><input type="checkbox" id="${id}"> Yes</label>`;
+ else if(t=='multi')h=`<div class="chips" id="${id}">${o.map(x=>`<label class="chip"><input type="checkbox" value="${x}"> ${x}</label>`).join('')}</div>`;
+ else if(t=='cnt')h=`<div class="cnt"><button data-a="dec" data-k="${id}">−</button><b id="${id}">0</b><button data-a="inc" data-k="${id}">+</button></div>`;
+ else h=`<input id="${id}" type="${t=='num'?'number':'text'}" ${t=='num'?'inputmode="numeric" min="0"':'maxlength="60"'}>`;
+ return `<div class="f"><label for="${id}">${esc(l)}</label>${h}</div>`;
+}
+const formHTML=(t,F,pre,act)=>`<h1>${t}</h1><div class="card">${F.map(f=>ctl(f,pre)).join('')}</div><button class="btn" data-a="${act}">Generate QR code</button>`;
+function rd(F,pre){return F.map(f=>{const e=$('#'+pre+f[0]),t=f[2];
+ if(t=='chk')return e.checked?1:0;
+ if(t=='cnt')return +e.textContent;
+ if(t=='multi')return[...e.querySelectorAll('input:checked')].map(i=>i.value).join('/');
+ return e.value.trim()})}
+
+/* ---- QR out ---- */
+const code=r=>TAG+JSON.stringify({t:r.t,v:r.v}).replace(/[\u007f-\uffff]/g,c=>'\\u'+('000'+c.charCodeAt(0).toString(16)).slice(-4));
+const label=r=>r.t=='p'?`Pit · Team ${esc(r.v[PI.team])}`:`Match ${esc(r.v[MI.match])} · Team ${esc(r.v[MI.team])}`;
+function drawQR(cv,text){
+ const q=qrcode(0,'L');q.addData(text);q.make();
+ const n=q.getModuleCount(),s=Math.max(3,Math.floor(340/(n+8))),m=4*s,z=n*s+2*m;
+ cv.width=cv.height=z;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,z,z);x.fillStyle='#000';
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(m+c*s,m+r*s,s,s);
+}
+function showQR(r){
+ S.code=code(r);
+ $('#app').innerHTML=`<h1>Show this to the admin</h1><div class="card c"><canvas id="qr"></canvas><p><b>${label(r)}</b></p><p class="mut">Turn the screen brightness up and hold steady while they scan.</p></div>
+ <div class="row"><button class="btn" data-a="copycode">Copy code text</button><button class="btn alt" data-a="go" data-r="${r.t=='p'?'pit':'match'}">Scout another</button><button class="btn alt" data-a="go" data-r="home">User page</button></div>`;
+ try{drawQR($('#qr'),S.code)}catch(e){$('#qr').replaceWith(Object.assign(document.createElement('p'),{textContent:'Too much text for one QR code. Shorten the notes and try again.'}))}
+}
+function submit(type){
+ const F=type=='p'?PIT:MATCH,pre=type=='p'?'p_':'m_',v=rd(F,pre),si=type=='p'?PI.scout:MI.scout;
+ if(type=='p'&&!v[PI.team])return toast('Enter the team number');
+ if(type=='m'&&(!v[MI.match]||!v[MI.team]))return toast('Enter the match # and team #');
+ if(v[si])S.me=v[si];
+ if(type=='m')S.nm=(+v[MI.match]||0)+1;
+ const rec={t:type,v,ts:Date.now()};S.out.unshift(rec);S.out=S.out.slice(0,60);sv();showQR(rec);
+}
+
+/* ---- pages ---- */
+function home(A){
+ A.innerHTML=`<h1>Scout hub</h1><p class="mut">Fill in a form, then let the admin scan your QR code.</p>
+ <div class="card"><div class="f"><label for="me">Your name</label><input id="me" maxlength="40" value="${esc(S.me)}"></div></div>
+ <div class="grid"><a class="big" href="#pit"><b>🔧 Pit scouting</b><span>Interview a team in the pits</span></a><a class="big" href="#match"><b>🎮 Match scouting</b><span>Watch one team in one match</span></a></div>
+ <h2>Your recent submissions</h2>${S.out.length?S.out.map((r,i)=>`<div class="row it"><span>${label(r)} <small class="mut">${new Date(r.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</small></span><span><button class="btn sm alt" data-a="qr" data-i="${i}">QR</button> <button class="btn sm alt" data-a="del" data-i="${i}">✕</button></span></div>`).join(''):'<p class="mut">Nothing yet.</p>'}`;
+}
+function adminShell(A){
+ if(!S.adm){A.innerHTML=`<h1>Admin</h1><div class="card"><div class="f"><label for="pin">Admin PIN</label><input id="pin" type="password" inputmode="numeric"></div><button class="btn" data-a="unlock">Unlock</button></div>`;return}
+ A.innerHTML=`<h1>Admin</h1>
+ <div class="card"><h2>Receive scouting data</h2>
+ <div class="row"><button class="btn" data-a="scan">📷 Scan with camera</button><label class="btn alt">🖼 Photo of QR<input id="photo" type="file" accept="image/*" capture="environment" hidden></label><button class="btn alt" data-a="stop">Stop camera</button></div>
+ <video id="vid" playsinline muted hidden></video>
+ <div class="f"><label for="paste">Or paste code text</label><textarea id="paste" rows="2"></textarea></div>
+ <button class="btn alt" data-a="paste">Import pasted code</button><p id="stats" class="mut"></p></div>
+ <div class="card"><h2>Best alliance partners</h2><p class="mut">Ranked from pit and match data, not counting us.</p><div id="picks"></div></div>
+ <div class="card"><h2>All teams</h2><div class="wrap" id="tbl"></div></div>
+ <div class="card"><h2>Export</h2>${[['pit','Pit scouting'],['match','Match scouting'],['team','Team summary']].map(([k,l])=>`<div class="row it"><span>${l}</span><span><button class="btn sm" data-a="dl" data-k="${k}">Download CSV</button> <button class="btn sm alt" data-a="cp" data-k="${k}">Copy</button></span></div>`).join('')}</div>
+ <button class="btn alt" data-a="clear">Clear all collected data</button>`;
+ fill();
+}
+function render(){
+ stopScan();
+ const r=(location.hash||'#home').slice(1),A=$('#app');
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+r));
+ if(r=='pit')A.innerHTML=formHTML('Pit scouting',PIT,'p_','submitp');
+ else if(r=='match')A.innerHTML=formHTML('Match scouting',MATCH,'m_','submitm');
+ else if(r=='admin')adminShell(A);
+ else home(A);
+ const sc=$('#p_scout')||$('#m_scout');if(sc)sc.value=S.me;
+ if(r=='match'&&S.nm)$('#m_match').value=S.nm;
+}
+
+/* ---- analysis ---- */
+const lv=s=>({None:0,Partial:.5,Full:1})[s]??0;
+function teamStats(){
+ const T={},g=n=>T[n]||(T[n]={n,pit:null,ms:[]});
+ Object.values(S.db.p).forEach(v=>g(v[PI.team]).pit=v);
+ Object.values(S.db.m).forEach(v=>g(v[MI.team]).ms.push(v));
+ const R=Object.values(T).map(t=>{
+  const m=t.ms,k=m.length,p=t.pit,a=f=>k?m.reduce((s,v)=>s+(+v[MI[f]]||0),0)/k:0;
+  t.k=k;t.nm=p?p[PI.name]:'';
+  t.sc=a('ahive')+a('thive')+a('tfg');
+  t.au=a('aleave')+a('apark')+a('atag')+a('ahive');
+  t.en=k?m.reduce((s,v)=>s+lv(v[MI.end]),0)/k:(p?lv(p[PI.park]):0);
+  const pr=p&&+p[PI.rel]?(+p[PI.rel])/5:null,mr=k?1-a('dead'):null;
+  t.re=pr!=null&&mr!=null?(pr+mr)/2:(pr??mr??.5);
+  const sks=m.map(v=>+v[MI.skill]).filter(Boolean);
+  t.sk=Math.max(0,(sks.length?sks.reduce((x,y)=>x+y,0)/sks.length/5:.5)-Math.min(.3,a('pen')*.1));
+  t.cp=p&&+p[PI.cap]?(+p[PI.cap])/4:.5;
+  return t});
+ const mx=f=>Math.max(1e-9,...R.map(t=>t[f])),ms=mx('sc'),ma=mx('au');
+ R.forEach(t=>{
+  const c={Scoring:t.sc/ms,Auto:t.au/ma,Endgame:t.en,Reliability:t.re,'Driver skill':t.sk};
+  t.score=100*(.4*c.Scoring+.15*c.Auto+.1*c.Endgame+.2*c.Reliability+.05*t.cp+.1*c['Driver skill']);
+  const top=Object.entries(c).sort((x,y)=>y[1]-x[1]).slice(0,2).map(x=>x[0].toLowerCase());
+  t.why=t.k?`Strongest in ${top.join(' and ')} over ${t.k} match${t.k>1?'es':''}.${t.k<2?' Only one match scouted so far.':''}`:'No match data yet, pit info only.';
+ });
+ return R;
+}
+function fill(){
+ if(!$('#stats'))return;
+ const T=teamStats();
+ $('#stats').textContent=`${Object.keys(S.db.p).length} pit and ${Object.keys(S.db.m).length} match records stored on this device.`;
+ const P=T.filter(t=>t.n!=OURS).sort((a,b)=>b.score-a.score);
+ $('#picks').innerHTML=P.length?`<ol class="pl">${P.slice(0,8).map(t=>`<li><b>Team ${esc(t.n)}</b> ${esc(t.nm)} <span class="pill">${t.score.toFixed(0)}</span><br><small class="mut">${esc(t.why)}</small></li>`).join('')}</ol>`:'<p class="mut">Import some scouting data to see recommendations.</p>';
+ $('#tbl').innerHTML=T.length?`<table><tr>${['Team','Name','Matches','Scoring','Auto','Endgame','Reliab.','Driver','Score'].map(h=>`<th>${h}</th>`).join('')}</tr>${T.sort((a,b)=>a.n-b.n).map(t=>`<tr><td>${esc(t.n)}</td><td>${esc(t.nm)}</td><td>${t.k}</td><td>${t.sc.toFixed(1)}</td><td>${t.au.toFixed(1)}</td><td>${(t.en*100).toFixed(0)}%</td><td>${(t.re*100).toFixed(0)}%</td><td>${(t.sk*5).toFixed(1)}</td><td>${t.score.toFixed(0)}</td></tr>`).join('')}</table>`:'<p class="mut">No teams yet.</p>';
+}
+
+/* ---- import / scan ---- */
+function imp(t){
+ try{
+  t=String(t).trim();if(!t.startsWith(TAG))throw 0;
+  const o=JSON.parse(t.slice(TAG.length));
+  if(!['p','m'].includes(o.t))throw 0;
+  const F=o.t=='p'?PIT:MATCH,v=o.v;
+  if(!Array.isArray(v)||v.length!=F.length)throw 0;
+  if(o.t=='p'){if(!/^\d{1,6}$/.test(v[PI.team]))throw 0;S.db.p[v[PI.team]]=v;toast('Pit saved: team '+v[PI.team])}
+  else{if(!/^\d{1,6}$/.test(v[MI.team])||!/^\d{1,6}$/.test(v[MI.match]))throw 0;S.db.m[v[MI.match]+'-'+v[MI.team]]=v;toast(`Match ${v[MI.match]} saved: team ${v[MI.team]}`)}
+  sv();fill();return true;
+ }catch(e){toast('That isn’t a valid scouting code');return false}
+}
+let stream=null,raf=0,last='';
+async function scan(){
+ stopScan();const v=$('#vid');
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}
+ catch(e){return toast('Camera unavailable here. Use Photo or Paste instead.')}
+ v.srcObject=stream;v.hidden=false;try{await v.play()}catch(e){}
+ const cv=document.createElement('canvas'),x=cv.getContext('2d',{willReadFrequently:true});
+ const tick=()=>{
+  if(!stream)return;
+  if(v.videoWidth){cv.width=v.videoWidth;cv.height=v.videoHeight;x.drawImage(v,0,0);
+   const d=x.getImageData(0,0,cv.width,cv.height),r=jsQR(d.data,d.width,d.height,{inversionAttempts:'dontInvert'});
+   if(r&&r.data&&r.data!==last){last=r.data;imp(r.data)}}
+  raf=requestAnimationFrame(tick)};
+ tick();
+}
+function stopScan(){
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ cancelAnimationFrame(raf);last='';
+ const v=$('#vid');if(v){v.hidden=true;v.srcObject=null}
+}
+
+/* ---- export ---- */
+function table(k){
+ if(k=='pit')return[PIT.map(f=>f[1]),Object.values(S.db.p).sort((a,b)=>a[PI.team]-b[PI.team])];
+ if(k=='match')return[MATCH.map(f=>f[1]),Object.values(S.db.m).sort((a,b)=>a[MI.match]-b[MI.match]||a[MI.team]-b[MI.team])];
+ return[['Team','Name','Matches','Avg Scoring','Avg Auto','Endgame %','Reliability %','Driver rating (1-5)','Partner Score'],teamStats().sort((a,b)=>b.score-a.score).map(t=>[t.n,t.nm,t.k,t.sc.toFixed(2),t.au.toFixed(2),(t.en*100).toFixed(0),(t.re*100).toFixed(0),(t.sk*5).toFixed(1),t.score.toFixed(1)])];
+}
+const csv=([h,rows])=>[h,...rows].map(r=>r.map(c=>{c=String(c??'');if(/^[=+\-@]/.test(c))c="'"+c;return /[",\n\r]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n');
+async function dl(k){
+ const text=csv(table(k)),d=window.claude?await window.claude.use('downloads').catch(()=>null):null;
+ if(!d){copy(text);return toast('Downloads unavailable here. CSV copied instead.')}
+ try{await d.save({filename:`team32205-${k}.csv`,data:'\ufeff'+text});toast('CSV ready')}
+ catch(e){if(!e||e.code!='declined')toast('Could not save. Use Copy instead.')}
+}
+
+/* ---- events ---- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i;
+ if(a=='inc'||a=='dec'){const el=$('#'+b.dataset.k);el.textContent=Math.max(0,+el.textContent+(a=='inc'?1:-1))}
+ else if(a=='submitp')submit('p');else if(a=='submitm')submit('m');
+ else if(a=='qr')showQR(S.out[i]);
+ else if(a=='del'){S.out.splice(i,1);sv();render()}
+ else if(a=='copycode')copy(S.code);
+ else if(a=='go')go(b.dataset.r);
+ else if(a=='unlock'){if($('#pin').value==PIN){S.adm=true;sv();render()}else toast('Wrong PIN')}
+ else if(a=='scan')scan();else if(a=='stop')stopScan();
+ else if(a=='paste'){if(imp($('#paste').value))$('#paste').value=''}
+ else if(a=='dl')dl(b.dataset.k);
+ else if(a=='cp')copy(csv(table(b.dataset.k)));
+ else if(a=='clear'){
+  if(b.dataset.arm){S.db={p:{},m:{}};sv();fill();b.dataset.arm='';b.textContent='Clear all collected data';toast('All collected data cleared')}
+  else{b.dataset.arm='1';b.textContent='Tap again to erase everything';setTimeout(()=>{b.dataset.arm='';b.textContent='Clear all collected data'},4000)}}
+});
+document.addEventListener('input',e=>{if(e.target.id=='me'){S.me=e.target.value;sv()}});
+document.addEventListener('change',async e=>{
+ if(e.target.id!='photo'||!e.target.files[0])return;
+ try{
+  const b=await createImageBitmap(e.target.files[0]),s=Math.min(1,1400/Math.max(b.width,b.height)),cv=document.createElement('canvas');
+  cv.width=Math.round(b.width*s);cv.height=Math.round(b.height*s);
+  const x=cv.getContext('2d');x.drawImage(b,0,0,cv.width,cv.height);
+  const d=x.getImageData(0,0,cv.width,cv.height),r=jsQR(d.data,d.width,d.height);
+  r?imp(r.data):toast('No QR code found in that photo');
+ }catch(err){toast('Could not read that photo')}
+ e.target.value='';
+});
+addEventListener('hashchange',render);
+render();
+</script>
+</body>
+</html>
